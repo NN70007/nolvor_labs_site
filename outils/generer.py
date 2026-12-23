@@ -2,7 +2,7 @@
 """Génère labs.nolvor.com (index.html, 404.html) à partir du gabarit de nolvor.com.
 Contenu repris uniquement de faits déjà publiés sur nolvor.com (pages Sécurité, Modèles, Déploiement)."""
 import re, sys, html
-SRC = '/home/claude/nolvor_site'; OUT = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+SRC = '/home/claude/nolvor_site'; OUT = '/home/claude/nolvor_labs_site'
 V = '20261223'
 LG = ('fr', 'en', 'es', 'de')
 
@@ -17,10 +17,11 @@ sec_src = open(SRC + '/securite/index.html', encoding='utf-8').read()
 visual = re.search(r'<div class="head-visual reveal"[\s\S]*?</svg></div>', sec_src).group(0)
 
 N = 'https://nolvor.com'
-NAV = [('#architecture', S('Architecture', 'Architecture', 'Arquitectura', 'Architektur')),
-       ('#mesure', S('Mesure', 'Measurement', 'Medición', 'Messung')),
-       ('#modeles', S('Modèles', 'Models', 'Modelos', 'Modelle')),
-       ('#methode', S('Méthode', 'Method', 'Método', 'Methode')),
+NAV = [('/#architecture', S('Architecture', 'Architecture', 'Arquitectura', 'Architektur')),
+       ('/#mesure', S('Mesure', 'Measurement', 'Medición', 'Messung')),
+       ('/#modeles', S('Modèles', 'Models', 'Modelos', 'Modelle')),
+       ('/#methode', S('Méthode', 'Method', 'Método', 'Methode')),
+       ('/notes/', 'Notes'),
        (N + '/', 'nolvor.com')]
 nav = ''.join('<a href="%s">%s</a>' % x for x in NAV)
 
@@ -67,7 +68,7 @@ FOOT = '''</main>
   <div class="w">
     <div class="pc-haut">
       <div class="pc-marque"><a href="/"><img src="/assets/nolvor-logo-sombre.svg?v=%(v)s" width="136" height="26" alt="NOLVOR"></a><p>''' + S('NOLVOR Labs : architecture, mesures et méthode', 'NOLVOR Labs: architecture, measurements and method', 'NOLVOR Labs: arquitectura, mediciones y método', 'NOLVOR Labs: Architektur, Messungen und Methode') + '''<br>SOVEREIGN BY DESIGN</p></div>
-      <nav class="pc-col"><h4>NOLVOR Labs</h4><a href="/#architecture">''' + S('Architecture', 'Architecture', 'Arquitectura', 'Architektur') + '''</a><a href="/#mesure">''' + S('Zéro réseau, mesuré', 'Zero network, measured', 'Cero red, medido', 'Null Netzwerk, gemessen') + '''</a><a href="/#confiance">''' + S('Chaîne de confiance', 'Chain of trust', 'Cadena de confianza', 'Vertrauenskette') + '''</a><a href="/#modeles">''' + S('Modèles', 'Models', 'Modelos', 'Modelle') + '''</a><a href="/#methode">''' + S('Méthode', 'Method', 'Método', 'Methode') + '''</a></nav>
+      <nav class="pc-col"><h4>NOLVOR Labs</h4><a href="/#architecture">''' + S('Architecture', 'Architecture', 'Arquitectura', 'Architektur') + '''</a><a href="/#mesure">''' + S('Zéro réseau, mesuré', 'Zero network, measured', 'Cero red, medido', 'Null Netzwerk, gemessen') + '''</a><a href="/#confiance">''' + S('Chaîne de confiance', 'Chain of trust', 'Cadena de confianza', 'Vertrauenskette') + '''</a><a href="/#modeles">''' + S('Modèles', 'Models', 'Modelos', 'Modelle') + '''</a><a href="/#methode">''' + S('Méthode', 'Method', 'Método', 'Methode') + '''</a><a href="/notes/">''' + S('Notes techniques', 'Technical notes', 'Notas técnicas', 'Technische Notizen') + '''</a></nav>
       <nav class="pc-col"><h4>NOLVOR</h4><a href="https://nolvor.com/">''' + S('Le logiciel : nolvor.com', 'The software: nolvor.com', 'El software: nolvor.com', 'Die Software: nolvor.com') + '''</a><a href="https://nolvor.com/securite/">''' + S('Sécurité', 'Security', 'Seguridad', 'Sicherheit') + '''</a><a href="https://nolvor.com/deploiement/">''' + S('Déploiement', 'Deployment', 'Despliegue', 'Bereitstellung') + '''</a><a href="https://nolvor.com/modeles/">''' + S('Catalogue des modèles', 'Model catalogue', 'Catálogo de modelos', 'Modellkatalog') + '''</a></nav>
       <nav class="pc-col"><h4>''' + S('Contact', 'Contact', 'Contacto', 'Kontakt') + '''</h4><a href="https://nolvor.com/contact/">''' + S('Contact', 'Contact', 'Contacto', 'Kontakt') + '''</a><a href="https://gokyo.lu/" rel="noopener">''' + S('Distribution : GOKYO', 'Distribution: GOKYO', 'Distribución: GOKYO', 'Vertrieb: GOKYO') + '''</a></nav>
     </div>
@@ -114,6 +115,7 @@ body = '''<div class="w page-head">
 </div>
 <div class="layout">
   <nav class="toc" aria-label="Sommaire">
+    <a href="#principes">''' + S('Principes', 'Principles', 'Principios', 'Grundsätze') + '''</a>
     <a href="#architecture">''' + S('Architecture', 'Architecture', 'Arquitectura', 'Architektur') + '''</a>
     <a href="#mesure">''' + S('Zéro réseau, mesuré', 'Zero network, measured', 'Cero red, medido', 'Null Netzwerk, gemessen') + '''</a>
     <a href="#confiance">''' + S('Chaîne de confiance', 'Chain of trust', 'Cadena de confianza', 'Vertrauenskette') + '''</a>
@@ -121,9 +123,46 @@ body = '''<div class="w page-head">
     <a href="#langues">''' + S('Langues', 'Languages', 'Idiomas', 'Sprachen') + '''</a>
     <a href="#donnees">''' + S('Données', 'Data', 'Datos', 'Daten') + '''</a>
     <a href="#methode">''' + S('Méthode', 'Method', 'Método', 'Methode') + '''</a>
+    <a href="#notes">''' + S('Notes', 'Notes', 'Notas', 'Notizen') + '''</a>
   </nav>
   <div class="prose">
 '''
+
+
+def h3p(items):
+    out = ''
+    for h, p in items:
+        out += B('h3', *h) + B('p', *p)
+    return out
+
+body += section('principes',
+ ("Quatre principes de conception", "Four design principles", "Cuatro principios de diseño", "Vier Gestaltungsgrundsätze"),
+ ("Chaque principe se traduit par une décision technique vérifiable dans le logiciel livré.",
+  "Each principle is reflected in a technical decision that can be verified in the software delivered.",
+  "Cada principio se traduce en una decisión técnica verificable en el software entregado.",
+  "Jeder Grundsatz schlägt sich in einer technischen Entscheidung nieder, die sich in der ausgelieferten Software überprüfen lässt."),
+ h3p([
+  (("Traitement local", "Local processing", "Procesamiento local", "Lokale Verarbeitung"),
+   ("Le traitement est exécuté au plus près des données : poste de travail, navigateur, établissement. Le recours à un serveur distant n'est jamais retenu par défaut.",
+    "Processing is executed as close as possible to the data: workstation, browser, institution. Recourse to a remote server is never the default.",
+    "El procesamiento se ejecuta lo más cerca posible de los datos: puesto de trabajo, navegador, centro. El recurso a un servidor remoto nunca es la opción por defecto.",
+    "Die Verarbeitung erfolgt so nah wie möglich an den Daten: Arbeitsplatz, Browser, Einrichtung. Ein entfernter Server ist nie die Standardlösung.")),
+  (("Vérifiabilité", "Verifiability", "Verificabilidad", "Überprüfbarkeit"),
+   ("Toute affirmation doit pouvoir être contrôlée par un tiers : flux réseau, signature des modèles, empreintes, méthode de mesure publiée.",
+    "Every claim must be capable of being checked by a third party: network flows, model signatures, fingerprints, published measurement method.",
+    "Toda afirmación debe poder ser comprobada por un tercero: flujos de red, firma de los modelos, huellas, método de medición publicado.",
+    "Jede Aussage muss von Dritten überprüfbar sein: Netzwerkflüsse, Modellsignaturen, Fingerabdrücke, veröffentlichte Messmethode.")),
+  (("Sobriété des données", "Data minimisation", "Minimización de datos", "Datensparsamkeit"),
+   ("La protection la plus sûre d'une donnée consiste à ne pas la produire. Aucun historique par défaut, aucun profil, aucun compte lorsqu'il n'est pas nécessaire.",
+    "The surest protection for data is not to generate it. No history by default, no profile, no account where none is necessary.",
+    "La protección más segura de un dato consiste en no generarlo. Ningún historial por defecto, ningún perfil, ninguna cuenta cuando no es necesaria.",
+    "Der sicherste Schutz von Daten besteht darin, sie nicht zu erzeugen. Standardmäßig kein Verlauf, kein Profil, kein Konto, wo keines nötig ist.")),
+  (("Mesure", "Measurement", "Medición", "Messung"),
+   ("Les performances annoncées sont accompagnées de leur méthode, établies sur des jeux de test gelés et reproductibles par un tiers.",
+    "Stated performance is accompanied by its method, established on frozen test sets and reproducible by a third party.",
+    "Las prestaciones anunciadas van acompañadas de su método, se establecen con conjuntos de prueba congelados y son reproducibles por un tercero.",
+    "Angegebene Leistungswerte werden mit ihrer Methode veröffentlicht, an eingefrorenen Testsätzen ermittelt und sind von Dritten reproduzierbar.")),
+ ]))
 
 body += section('architecture',
  ("Une architecture sans serveur", "An architecture with no server", "Una arquitectura sin servidor", "Eine Architektur ohne Server"),
@@ -235,6 +274,35 @@ body += section('methode',
   "NOLVOR es una herramienta de introducción de texto por voz. No proporciona ninguna información con fines diagnósticos o terapéuticos.",
   "NOLVOR ist ein Werkzeug zur Texteingabe per Sprache. Es liefert keine Informationen zu diagnostischen oder therapeutischen Zwecken.", 'note'))
 
+
+NOTES = [
+ ('verifier-dictee-hors-ligne', ("Sécurité", "Security", "Seguridad", "Sicherheit"),
+  ("Vérification de l'absence de flux sortants d'un logiciel de dictée", "Verifying the absence of outbound flows in dictation software", "Verificación de la ausencia de flujos salientes en un software de dictado", "Nachweis fehlender ausgehender Verbindungen bei einer Diktiersoftware"),
+  ("Cinq contrôles : réseau, pare-feu, DNS, presse-papiers et traces sur le disque.", "Five checks: network, firewall, DNS, clipboard and traces on disk.", "Cinco controles: red, cortafuegos, DNS, portapapeles y rastros en disco.", "Fünf Prüfungen: Netzwerk, Firewall, DNS, Zwischenablage und Spuren auf der Festplatte.")),
+ ('signer-modele-ia', ("Chaîne de confiance", "Chain of trust", "Cadena de confianza", "Vertrauenskette"),
+  ("Signature des modèles d'IA : principes et mise en œuvre", "Signing AI models: principles and implementation", "Firma de modelos de IA: principios y aplicación", "Signieren von KI-Modellen: Grundsätze und Umsetzung"),
+  ("Empreinte, signature et vérification préalable au chargement.", "Fingerprint, signature and verification prior to loading.", "Huella, firma y verificación previa a la carga.", "Fingerabdruck, Signatur und Prüfung vor dem Laden.")),
+ ('mesurer-taux-erreur', ("Mesure", "Measurement", "Medición", "Messung"),
+  ("Mesure du taux d'erreur d'une dictée sur la voix de l'utilisateur", "Measuring the error rate of dictation on the user's own voice", "Medición de la tasa de error de un dictado con la voz del usuario", "Messung der Fehlerrate eines Diktats mit der Stimme des Nutzers"),
+  ("Une méthode rigoureuse, applicable en quelques heures sur un corpus propre à l'utilisateur.", "A rigorous method, applicable in a few hours on the user's own corpus.", "Un método riguroso, aplicable en unas horas con un corpus propio del usuario.", "Eine strenge Methode, in wenigen Stunden auf ein eigenes Korpus des Nutzers anwendbar.")),
+ ('whisper-silence', ("Modèles", "Models", "Modelos", "Modelle"),
+  ("Hallucinations de Whisper en l'absence de parole : mécanisme et mesures de réduction du risque", "Whisper hallucinations in the absence of speech: mechanism and risk-reduction measures", "Alucinaciones de Whisper en ausencia de habla: mecanismo y medidas de reducción del riesgo", "Whisper-Halluzinationen ohne Sprache: Mechanismus und Maßnahmen zur Risikominderung"),
+  ("État des connaissances et mesures de protection.", "State of knowledge and protective measures.", "Estado de los conocimientos y medidas de protección.", "Wissensstand und Schutzmaßnahmen.")),
+]
+
+def notes_list():
+    out = ''
+    for slug, cat, t, d in NOTES:
+        out += '<h3><a href="/notes/%s/">%s</a></h3>' % (slug, S(*t)) + B('p', *d)
+    return out
+
+FRENOTE = ("Les notes sont publiées en français et en anglais.", "The notes are published in English and French.", "Las notas se publican en inglés y en francés.", "Die Notizen erscheinen auf Englisch und Französisch.")
+
+body += section('notes',
+ ("Notes techniques", "Technical notes", "Notas técnicas", "Technische Notizen"),
+ ("Retours d'expérience et méthodes, publiés à l'usage de tous.", "Lessons learned and methods, published for general use.", "Experiencias y métodos, publicados para uso de todos.", "Erfahrungen und Methoden, zur allgemeinen Verwendung veröffentlicht."),
+ notes_list() + B('p', *FRENOTE, cls='note'))
+
 body += '''  </div>
 </div>
 '''
@@ -247,3 +315,43 @@ ctx404 = dict(ctx, path='/404.html', title='Page not found — NOLVOR Labs')
 b404 = '<div class="w page-head"><div class="crumbs"><a href="/">NOLVOR Labs</a> / 404</div><h1 class="serif">' + S('Page introuvable.', 'Page not found.', 'Página no encontrada.', 'Seite nicht gefunden.') + '</h1><p style="margin-top:28px"><a class="pill light" href="/">' + S("Retour à l'accueil", 'Back to home', 'Volver al inicio', 'Zurück zur Startseite') + '</a></p></div>\n'
 open(OUT + '/404.html', 'w', encoding='utf-8').write(HEAD % ctx404 + b404 + FOOT % ctx404)
 print('ok', len(HEAD % ctx + body + FOOT % ctx))
+
+
+# ---------- Notes techniques (français et anglais), reprises de l'ancien emplacement et signées NOLVOR Labs ----------
+import os
+NSRC = '/home/claude/nn70007/niderlabs_site/notes'
+HEAD2 = HEAD.replace('data-langs="en fr es de"', 'data-langs="en fr"').replace(
+    '</style>', '.prose section h2{margin-top:46px}.prose section h2:first-child{margin-top:0}.prose pre{font-family:var(--mono,monospace);font-size:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#E6EDF3;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:14px 0}.prose .formula{font-family:var(--disp,serif);font-size:24px;text-align:center;padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:12px;margin:18px 0}.prose .src{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:#9AA6B6}.prose h3 a{color:inherit}.liens{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:13.5px}.liens a{text-decoration:none;color:var(--dim);padding:6px 0 6px 14px;border-left:2px solid var(--line)}.liens a:hover{color:var(--tx);border-left-color:var(--sky)}@media (max-width:900px){.liens{position:static;margin-bottom:24px}}</style>')
+REWRITE = [
+ ("Cette configuration est celle que NiderLabs recommande", "Cette configuration est celle que NOLVOR Labs recommande"),
+ ("This is the configuration NiderLabs recommends", "This is the configuration NOLVOR Labs recommends"),
+ ("les modèles de NiderLabs sont signés", "les modèles NOLVOR sont signés"),
+ ("NiderLabs models are signed", "NOLVOR models are signed"),
+]
+def note_page(slug, cat, t, d):
+    s = open('%s/%s/index.html' % (NSRC, slug), encoding='utf-8').read()
+    head = s[s.index('<div class="w page-head">'):s.index('<div class="w article-wrap"')]
+    art = s[s.index('<article'):s.index('</article>')]
+    art = art[art.index('>') + 1:]
+    for a, b in REWRITE:
+        art = art.replace(a, b); head = head.replace(a, b)
+    assert 'NiderLabs' not in art and 'NiderLabs' not in head and 'niderlabs' not in art, slug
+    head = re.sub(r'<div class="crumbs">[\s\S]*?</div>', '<div class="crumbs"><a href="/">NOLVOR Labs</a> / <a href="/notes/">Notes</a> / ' + S(*cat)[:0] + '<span data-fr>%s</span><span data-en>%s</span></div>' % (cat[0], cat[1]), head, count=1)
+    head = head.replace('<h1>', '<h1 class="serif">', 1)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', s).group(1)
+    others = ''.join('<a href="/notes/%s/"><span data-fr>%s</span><span data-en>%s</span></a>' % (x[0], x[2][0], x[2][1]) for x in NOTES if x[0] != slug)
+    page = HEAD2 % dict(ctx, path='/notes/%s/' % slug, title=t[1] + ' — NOLVOR Labs', desc=desc) + head + \
+        '<div class="layout">\n  <nav class="liens" aria-label="Notes">' + others + '</nav>\n  <div class="prose"><section class="reveal">\n' + art + '\n</section></div>\n</div>\n' + FOOT % ctx
+    os.makedirs('%s/notes/%s' % (OUT, slug), exist_ok=True)
+    open('%s/notes/%s/index.html' % (OUT, slug), 'w', encoding='utf-8').write(page)
+
+for n in NOTES:
+    note_page(*n)
+
+idx = '<div class="w page-head"><div class="crumbs"><a href="/">NOLVOR Labs</a> / Notes</div><h1 class="serif"><span data-fr>Notes techniques</span><span data-en>Technical notes</span></h1><p class="lead" data-fr>Retours d\'expérience et méthodes, publiés à l\'usage de tous.</p><p class="lead" data-en>Lessons learned and methods, published for general use.</p></div>\n<div class="layout"><nav class="liens" aria-label="Notes"><a href="/">NOLVOR Labs</a></nav><div class="prose"><section class="reveal">' + \
+    ''.join('<h3><a href="/notes/%s/"><span data-fr>%s</span><span data-en>%s</span></a></h3><p data-fr>%s</p><p data-en>%s</p>' % (x[0], x[2][0], x[2][1], x[3][0], x[3][1]) for x in NOTES) + '</section></div></div>\n'
+os.makedirs(OUT + '/notes', exist_ok=True)
+open(OUT + '/notes/index.html', 'w', encoding='utf-8').write(HEAD2 % dict(ctx, path='/notes/', title='Technical notes — NOLVOR Labs', desc='Technical notes from NOLVOR Labs: verifying outbound flows, signing AI models, measuring an error rate, Whisper and silence.') + idx + FOOT % ctx)
+urls = ['/', '/notes/'] + ['/notes/%s/' % x[0] for x in NOTES]
+open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>https://labs.nolvor.com%s</loc><lastmod>2026-12-23</lastmod></url>\n' % u for u in urls) + '</urlset>\n')
+print('notes ok')

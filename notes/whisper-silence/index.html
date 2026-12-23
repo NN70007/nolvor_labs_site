@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-langs="en fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Whisper hallucinations in the absence of speech: mechanism and risk-reduction measures — NOLVOR Labs</title>
+<meta name="description" content="Why Whisper can produce whole sentences when nobody speaks, what research has measured, and how voice detection and model design reduce the risk.">
+<meta name="theme-color" content="#0A0E15">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Whisper hallucinations in the absence of speech: mechanism and risk-reduction measures — NOLVOR Labs">
+<meta property="og:description" content="Why Whisper can produce whole sentences when nobody speaks, what research has measured, and how voice detection and model design reduce the risk.">
+<link rel="canonical" href="https://labs.nolvor.com/notes/whisper-silence/">
+<meta property="og:url" content="https://labs.nolvor.com/notes/whisper-silence/">
+<meta property="og:image" content="https://labs.nolvor.com/assets/og-image.jpg?v=20261223">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=20261223">
+<link rel="alternate icon" href="/favicon.ico?v=20261223" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261223">
+<link rel="stylesheet" href="/assets/nv.css?v=20261223">
+<style>.logo{display:flex;align-items:center;gap:10px;text-decoration:none}.logo .labs{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.22em;color:var(--sky,#8CC0F2);border:1px solid rgba(140,192,242,.4);border-radius:999px;padding:3px 9px 3px 11px}.prose section h2{margin-top:46px}.prose section h2:first-child{margin-top:0}.prose pre{font-family:var(--mono,monospace);font-size:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#E6EDF3;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:14px 0}.prose .formula{font-family:var(--disp,serif);font-size:24px;text-align:center;padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:12px;margin:18px 0}.prose .src{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:#9AA6B6}.prose h3 a{color:inherit}.liens{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:13.5px}.liens a{text-decoration:none;color:var(--dim);padding:6px 0 6px 14px;border-left:2px solid var(--line)}.liens a:hover{color:var(--tx);border-left-color:var(--sky)}@media (max-width:900px){.liens{position:static;margin-bottom:24px}}</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header>
+  <div class="w bar">
+    <a class="logo" href="/" aria-label="NOLVOR Labs"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="146" height="28" alt="NOLVOR"><span class="labs">LABS</span></a>
+    <nav class="main-nav" aria-label="Navigation"><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Mesure</span><span data-en>Measurement</span><span data-es>Medición</span><span data-de>Messung</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/">Notes</a><a href="https://nolvor.com/">nolvor.com</a></nav>
+    <div class="right">
+      <div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="de" aria-pressed="false">DE</button></div>
+      <a class="pill light" href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="w page-head">
+  <div class="crumbs"><a href="/">NOLVOR Labs</a> / <a href="/notes/">Notes</a> / <span data-fr>Modèles</span><span data-en>Models</span></div>
+  <h1 class="serif"><span data-fr>Hallucinations de Whisper en l'absence de parole : mécanisme et mesures de réduction du risque</span><span data-en>Whisper hallucinations in the absence of speech: mechanism and risk-reduction measures</span></h1>
+  <p class="lead" data-fr>Whisper figure parmi les modèles ouverts de reconnaissance vocale les plus performants. Il présente toutefois un défaut documenté : en présence de silence ou de bruit, il peut produire des phrases entières qui n'ont pas été prononcées. La compréhension de ce mécanisme permet de s'en prémunir.</p>
+  <p class="lead" data-en>Whisper is among the best-performing open speech recognition models. It nevertheless has a documented defect: in the presence of silence or noise, it may produce entire sentences that were never spoken. Understanding this mechanism makes it possible to guard against it.</p>
+</div>
+<div class="layout">
+  <nav class="liens" aria-label="Notes"><a href="/notes/verifier-dictee-hors-ligne/"><span data-fr>Vérification de l'absence de flux sortants d'un logiciel de dictée</span><span data-en>Verifying the absence of outbound flows in dictation software</span></a><a href="/notes/signer-modele-ia/"><span data-fr>Signature des modèles d'IA : principes et mise en œuvre</span><span data-en>Signing AI models: principles and implementation</span></a><a href="/notes/mesurer-taux-erreur/"><span data-fr>Mesure du taux d'erreur d'une dictée sur la voix de l'utilisateur</span><span data-en>Measuring the error rate of dictation on the user's own voice</span></a></nav>
+  <div class="prose"><section class="reveal">
+
+    <h2><span data-fr>Constats établis</span><span data-en>Established findings</span></h2>
+    <p data-fr>Une étude publiée en 2024 à la conférence ACM FAccT (Koenecke et al., « Careless Whisper ») a relevé des hallucinations dans environ 1 % des transcriptions analysées : des phrases entièrement inventées, apparues pendant des intervalles sans parole. Les auteurs ont également constaté une fréquence plus élevée chez les personnes dont l'élocution comporte de longues pauses.</p>
+    <p data-en>A study published in 2024 at the ACM FAccT conference (Koenecke et al., “Careless Whisper”) identified hallucinations in approximately 1% of the transcriptions analysed: entirely invented sentences, appearing during intervals without speech. The authors also observed a higher frequency among speakers whose speech includes long pauses.</p>
+    <p data-fr>Les utilisateurs francophones en connaissent une manifestation caractéristique : l'apparition, à la fin d'un enregistrement silencieux, d'une mention de crédit de sous-titrage.</p>
+    <p data-en>Users are familiar with a characteristic manifestation: the appearance, at the end of a silent recording, of a subtitling credit line.</p>
+
+    <h2><span data-fr>Origine du phénomène</span><span data-en>Origin of the phenomenon</span></h2>
+    <p data-fr>Whisper est un modèle de type « encodeur-décodeur ». L'encodeur analyse le signal audio ; le décodeur produit le texte, mot après mot, en retenant à chaque étape la suite la plus probable. Ce décodeur se comporte en partie comme un modèle de langage : entraîné sur environ 680 000 heures d'audio collecté sur le web, fréquemment accompagné de sous-titres, il a appris la forme d'un texte plausible.</p>
+    <p data-en>Whisper is an “encoder-decoder” model. The encoder analyses the audio signal; the decoder produces the text, word by word, selecting the most probable continuation at each step. This decoder behaves in part like a language model: trained on approximately 680,000 hours of audio collected from the web, frequently accompanied by subtitles, it has learned the form of a plausible text.</p>
+    <p data-fr>Lorsque le signal ne contient pas de parole, l'encodeur ne fournit pratiquement aucun indice, alors que le décodeur demeure entraîné à produire du texte. Il peut alors restituer ce qui accompagnait fréquemment le silence dans ses données d'entraînement : une formule de fin de vidéo, un crédit de sous-titrage ou la suite logique de la phrase précédente.</p>
+    <p data-en>Where the signal contains no speech, the encoder provides virtually no cue, while the decoder remains trained to produce text. It may then reproduce what frequently accompanied silence in its training data: an end-of-video formula, a subtitling credit, or the logical continuation of the preceding sentence.</p>
+
+    <h2><span data-fr>Mesures de réduction du risque</span><span data-en>Risk-reduction measures</span></h2>
+    <ul>
+      <li data-fr><b>Suppression du silence en amont.</b> Une détection d'activité vocale (VAD) placée avant le modèle ne lui transmet que les passages contenant de la parole. Il s'agit de la mesure la plus efficace.</li>
+      <li data-en><b>Removal of silence upstream.</b> Voice activity detection (VAD) placed before the model passes on only the segments containing speech. This is the most effective measure.</li>
+      <li data-fr><b>Exploitation des garde-fous du modèle.</b> Whisper fournit une estimation de la probabilité d'absence de parole ainsi que des indicateurs de confiance ; des seuils correctement réglés permettent d'écarter les segments douteux. L'absence de dépendance au texte précédent limite en outre les boucles de répétition.</li>
+      <li data-en><b>Use of the model's safeguards.</b> Whisper provides an estimate of the probability of no speech together with confidence indicators; properly set thresholds make it possible to discard doubtful segments. Removing the dependency on the preceding text further limits repetition loops.</li>
+      <li data-fr><b>Choix de l'architecture.</b> Les modèles de type transducteur ou CTC, tels que Parakeet, progressent au rythme du signal audio et émettent un symbole « vide » en l'absence de parole. Ils peuvent commettre une erreur sur un mot, mais sont nettement moins enclins à composer une phrase entière sans support audio.</li>
+      <li data-en><b>Choice of architecture.</b> Transducer or CTC models, such as Parakeet, advance in step with the audio signal and emit a “blank” symbol in the absence of speech. They may mistake a word, but are markedly less prone to composing an entire sentence without audio support.</li>
+      <li data-fr><b>Relecture systématique.</b> Aucune technique ne ramène le risque à zéro. Tout texte dicté est relu par son auteur avant usage.</li>
+      <li data-en><b>Systematic proofreading.</b> No technique reduces the risk to zero. Any dictated text is reviewed by its author before use.</li>
+    </ul>
+    <p class="src" data-fr>Source : A. Koenecke, A. S. G. Choi, K. X. Mei, H. Schellmann, M. Sloane, « Careless Whisper: Speech-to-Text Hallucination Harms », ACM FAccT 2024, <a href="https://doi.org/10.1145/3630106.3658996">doi:10.1145/3630106.3658996</a>. NOLVOR applique par défaut une détection d’activité vocale en amont du modèle ; les modèles Vox Caladrii sont des transducteurs.</p>
+    <p class="src" data-en>Source: A. Koenecke, A. S. G. Choi, K. X. Mei, H. Schellmann, M. Sloane, “Careless Whisper: Speech-to-Text Hallucination Harms”, ACM FAccT 2024, <a href="https://doi.org/10.1145/3630106.3658996">doi:10.1145/3630106.3658996</a>. NOLVOR applies voice activity detection upstream of the model by default; the Vox Caladrii models are transducers.</p>
+  
+</section></div>
+</div>
+</main>
+<footer class="pc">
+  <div class="w">
+    <div class="pc-haut">
+      <div class="pc-marque"><a href="/"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="136" height="26" alt="NOLVOR"></a><p><span data-fr>NOLVOR Labs : architecture, mesures et méthode</span><span data-en>NOLVOR Labs: architecture, measurements and method</span><span data-es>NOLVOR Labs: arquitectura, mediciones y método</span><span data-de>NOLVOR Labs: Architektur, Messungen und Methode</span><br>SOVEREIGN BY DESIGN</p></div>
+      <nav class="pc-col"><h4>NOLVOR Labs</h4><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Zéro réseau, mesuré</span><span data-en>Zero network, measured</span><span data-es>Cero red, medido</span><span data-de>Null Netzwerk, gemessen</span></a><a href="/#confiance"><span data-fr>Chaîne de confiance</span><span data-en>Chain of trust</span><span data-es>Cadena de confianza</span><span data-de>Vertrauenskette</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/"><span data-fr>Notes techniques</span><span data-en>Technical notes</span><span data-es>Notas técnicas</span><span data-de>Technische Notizen</span></a></nav>
+      <nav class="pc-col"><h4>NOLVOR</h4><a href="https://nolvor.com/"><span data-fr>Le logiciel : nolvor.com</span><span data-en>The software: nolvor.com</span><span data-es>El software: nolvor.com</span><span data-de>Die Software: nolvor.com</span></a><a href="https://nolvor.com/securite/"><span data-fr>Sécurité</span><span data-en>Security</span><span data-es>Seguridad</span><span data-de>Sicherheit</span></a><a href="https://nolvor.com/deploiement/"><span data-fr>Déploiement</span><span data-en>Deployment</span><span data-es>Despliegue</span><span data-de>Bereitstellung</span></a><a href="https://nolvor.com/modeles/"><span data-fr>Catalogue des modèles</span><span data-en>Model catalogue</span><span data-es>Catálogo de modelos</span><span data-de>Modellkatalog</span></a></nav>
+      <nav class="pc-col"><h4><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></h4><a href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a><a href="https://gokyo.lu/" rel="noopener"><span data-fr>Distribution : GOKYO</span><span data-en>Distribution: GOKYO</span><span data-es>Distribución: GOKYO</span><span data-de>Vertrieb: GOKYO</span></a></nav>
+    </div>
+    <div class="pc-bas">
+      <p><b><span data-fr>Outil de saisie de texte par la voix</span><span data-en>Voice text-entry tool</span><span data-es>Herramienta de introducción de texto por voz</span><span data-de>Werkzeug zur Texteingabe per Sprache</span></b> · <span data-fr>Aucun cookie, aucun traceur</span><span data-en>No cookies, no trackers</span><span data-es>Sin cookies ni rastreadores</span><span data-de>Keine Cookies, keine Tracker</span></p>
+      <p class="pc-legal"><a href="https://nolvor.com/mentions-legales/"><span data-fr>Mentions légales</span><span data-en>Legal notice</span><span data-es>Aviso legal</span><span data-de>Impressum</span></a> · <a href="https://nolvor.com/confidentialite/"><span data-fr>Confidentialité</span><span data-en>Privacy</span><span data-es>Privacidad</span><span data-de>Datenschutz</span></a> · NOLVOR™ — © 2026 NOLVOR Labs. <span data-fr>Distribué par</span><span data-en>Distributed by</span><span data-es>Distribuido por</span><span data-de>Vertrieb durch</span> GOKYO&nbsp;S.à&nbsp;r.l.‑S.</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/nv.js?v=20261223"></script>
+</body>
+</html>

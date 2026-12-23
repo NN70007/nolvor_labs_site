@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-langs="en fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Signing AI models: principles and implementation — NOLVOR Labs</title>
+<meta name="description" content="A model file is a dependency like any other. Why AI models should be signed, how a signature differs from a checksum, and how to verify before loading.">
+<meta name="theme-color" content="#0A0E15">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Signing AI models: principles and implementation — NOLVOR Labs">
+<meta property="og:description" content="A model file is a dependency like any other. Why AI models should be signed, how a signature differs from a checksum, and how to verify before loading.">
+<link rel="canonical" href="https://labs.nolvor.com/notes/signer-modele-ia/">
+<meta property="og:url" content="https://labs.nolvor.com/notes/signer-modele-ia/">
+<meta property="og:image" content="https://labs.nolvor.com/assets/og-image.jpg?v=20261223">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=20261223">
+<link rel="alternate icon" href="/favicon.ico?v=20261223" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261223">
+<link rel="stylesheet" href="/assets/nv.css?v=20261223">
+<style>.logo{display:flex;align-items:center;gap:10px;text-decoration:none}.logo .labs{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.22em;color:var(--sky,#8CC0F2);border:1px solid rgba(140,192,242,.4);border-radius:999px;padding:3px 9px 3px 11px}.prose section h2{margin-top:46px}.prose section h2:first-child{margin-top:0}.prose pre{font-family:var(--mono,monospace);font-size:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#E6EDF3;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:14px 0}.prose .formula{font-family:var(--disp,serif);font-size:24px;text-align:center;padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:12px;margin:18px 0}.prose .src{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:#9AA6B6}.prose h3 a{color:inherit}.liens{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:13.5px}.liens a{text-decoration:none;color:var(--dim);padding:6px 0 6px 14px;border-left:2px solid var(--line)}.liens a:hover{color:var(--tx);border-left-color:var(--sky)}@media (max-width:900px){.liens{position:static;margin-bottom:24px}}</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header>
+  <div class="w bar">
+    <a class="logo" href="/" aria-label="NOLVOR Labs"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="146" height="28" alt="NOLVOR"><span class="labs">LABS</span></a>
+    <nav class="main-nav" aria-label="Navigation"><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Mesure</span><span data-en>Measurement</span><span data-es>Medición</span><span data-de>Messung</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/">Notes</a><a href="https://nolvor.com/">nolvor.com</a></nav>
+    <div class="right">
+      <div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="de" aria-pressed="false">DE</button></div>
+      <a class="pill light" href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="w page-head">
+  <div class="crumbs"><a href="/">NOLVOR Labs</a> / <a href="/notes/">Notes</a> / <span data-fr>Chaîne de confiance</span><span data-en>Chain of trust</span></div>
+  <h1 class="serif"><span data-fr>Signature des modèles d'IA : principes et mise en œuvre</span><span data-en>Signing AI models: principles and implementation</span></h1>
+  <p class="lead" data-fr>La signature des logiciels est une pratique établie de longue date dans les organisations. Les modèles d'IA, en revanche, sont encore souvent introduits par simple téléchargement. Un modèle constitue pourtant une dépendance à part entière, dont le niveau de risque peut excéder celui d'un composant logiciel.</p>
+  <p class="lead" data-en>Software signing is a long-established practice within organisations. AI models, by contrast, are still frequently introduced by simple download. A model is nevertheless a dependency in its own right, whose level of risk may exceed that of a software component.</p>
+</div>
+<div class="layout">
+  <nav class="liens" aria-label="Notes"><a href="/notes/verifier-dictee-hors-ligne/"><span data-fr>Vérification de l'absence de flux sortants d'un logiciel de dictée</span><span data-en>Verifying the absence of outbound flows in dictation software</span></a><a href="/notes/mesurer-taux-erreur/"><span data-fr>Mesure du taux d'erreur d'une dictée sur la voix de l'utilisateur</span><span data-en>Measuring the error rate of dictation on the user's own voice</span></a><a href="/notes/whisper-silence/"><span data-fr>Hallucinations de Whisper en l'absence de parole : mécanisme et mesures de réduction du risque</span><span data-en>Whisper hallucinations in the absence of speech: mechanism and risk-reduction measures</span></a></nav>
+  <div class="prose"><section class="reveal">
+
+    <h2><span data-fr>Un fichier de modèle n'est pas un contenu passif</span><span data-en>A model file is not passive content</span></h2>
+    <p data-fr>Certains formats historiques de modèles, fondés sur le mécanisme de sérialisation « pickle » de Python, permettent l'exécution de code au moment du chargement. Le chargement d'un tel fichier d'origine inconnue équivaut à l'exécution d'un programme d'origine inconnue. Les formats plus récents, tels que safetensors ou GGUF, ne contiennent que des données, ce qui réduit fortement ce risque.</p>
+    <p data-en>Certain legacy model formats, based on Python's “pickle” serialisation mechanism, allow code to be executed at load time. Loading such a file of unknown origin is equivalent to running a program of unknown origin. More recent formats, such as safetensors or GGUF, contain data only, which greatly reduces this risk.</p>
+    <p data-fr>Un fichier dépourvu de code exécutable n'est pas pour autant sans risque. Un modèle substitué, dégradé ou simplement issu d'une autre version produit des résultats différents. Dans les métiers où le texte engage son auteur, l'identité exacte du modèle à l'origine de chaque résultat doit pouvoir être établie.</p>
+    <p data-en>A file devoid of executable code is not, however, free of risk. A model that has been substituted, degraded or simply taken from another version produces different results. In professions where a text commits its author, the exact identity of the model behind each result must be capable of being established.</p>
+
+    <h2><span data-fr>Empreinte et signature : deux fonctions distinctes</span><span data-en>Fingerprint and signature: two distinct functions</span></h2>
+    <p data-fr>Ces deux mécanismes répondent à des questions différentes.</p>
+    <p data-en>These two mechanisms answer different questions.</p>
+    <ul>
+      <li data-fr><b>L'empreinte</b> (SHA-256, par exemple) établit l'identité du fichier avec celui qui est attendu. Elle est suffisante lorsqu'il existe une liste fermée de fichiers connus, obtenue par un canal de confiance.</li>
+      <li data-en><b>The fingerprint</b> (SHA-256, for example) establishes that the file is identical to the one expected. It is sufficient where there is a closed list of known files, obtained through a trusted channel.</li>
+      <li data-fr><b>La signature</b> (Ed25519, par exemple) établit que le fichier a été publié par le détenteur d'une clé donnée. Elle permet d'admettre de nouvelles versions sans mise à jour d'une liste, dès lors qu'elles sont signées par la clé attendue.</li>
+      <li data-en><b>The signature</b> (Ed25519, for example) establishes that the file was published by the holder of a given key. It allows new versions to be accepted without updating a list, provided that they are signed with the expected key.</li>
+    </ul>
+    <p data-fr>En pratique, les deux mécanismes se combinent : signature pour les modèles d'un éditeur, liste d'empreintes pour les modèles publics, que l'éditeur ne saurait signer en lieu et place de leur auteur.</p>
+    <p data-en>In practice, the two mechanisms are combined: signature for a vendor's own models, a list of fingerprints for public models, which the vendor cannot sign in place of their author.</p>
+
+    <h2><span data-fr>Une vérification préalable au chargement</span><span data-en>Verification prior to loading</span></h2>
+    <p data-fr>La vérification n'a de valeur que si elle conditionne le chargement. Le logiciel calcule l'empreinte ou vérifie la signature, puis refuse le fichier en cas d'écart, avec un message explicite et sans possibilité de passer outre. Un contrôle qu'une simple action de l'utilisateur permet de contourner ne constitue pas un contrôle.</p>
+    <p data-en>Verification has value only if loading is conditional upon it. The software computes the fingerprint or verifies the signature, then rejects the file in the event of a discrepancy, with an explicit message and no possibility of override. A check that a single user action can bypass does not constitute a check.</p>
+    <p data-fr>Pour les modèles publics, la version est également figée : le téléchargement porte sur une révision précise, et non sur la dernière disponible. Le contenu d'un dépôt public peut évoluer ; une révision figée et son empreinte ne le peuvent pas.</p>
+    <p data-en>For public models, the version is also pinned: the download targets a specific revision, not the latest available. The content of a public repository may change; a pinned revision and its fingerprint cannot.</p>
+
+    <h2><span data-fr>Protection de la clé privée</span><span data-en>Protection of the private key</span></h2>
+    <p data-fr>La valeur d'une signature est celle de la protection de la clé privée. Celle-ci ne doit jamais figurer dans un dépôt de code ni sur une machine exposée. Seule la clé publique est livrée avec le logiciel. Le remplacement de la clé doit être prévu dès la conception, y compris la manière dont le logiciel accordera sa confiance à la nouvelle.</p>
+    <p data-en>A signature is worth exactly as much as the protection of the private key. That key must never be held in a code repository or on an exposed machine. Only the public key is shipped with the software. Key replacement must be provided for from the design stage, including the way in which the software will come to trust the new key.</p>
+
+    <h2><span data-fr>Étape suivante : la validation par l'organisation</span><span data-en>The next step: validation by the organisation</span></h2>
+    <p data-fr>Pour une grande organisation, le dispositif cible associe la signature par l'éditeur de ce qu'il publie et la décision de l'organisation, au moyen de sa propre liste, des modèles autorisés sur ses postes. Il s'agit de la logique de la liste blanche d'applications, étendue aux modèles d'IA.</p>
+    <p data-en>For a large organisation, the target arrangement combines signature by the vendor of what it publishes with the organisation's own decision, by means of its own list, as to which models are authorised on its workstations. This is the logic of application allow-listing, extended to AI models.</p>
+    <p class="src" data-fr>NOLVOR met en œuvre ces règles : les modèles NOLVOR sont signés en Ed25519, les modèles publics tels que Whisper sont vérifiés au moyen d'une liste fermée d'empreintes SHA-256, et tout autre fichier est refusé. Voir la <a href="https://nolvor.com/modeles/">page Modèles</a>.</p>
+    <p class="src" data-en>NOLVOR implements these rules: NOLVOR models are signed with Ed25519, public models such as Whisper are verified against a closed list of SHA-256 fingerprints, and any other file is rejected. See the <a href="https://nolvor.com/modeles/">Models page</a>.</p>
+  
+</section></div>
+</div>
+</main>
+<footer class="pc">
+  <div class="w">
+    <div class="pc-haut">
+      <div class="pc-marque"><a href="/"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="136" height="26" alt="NOLVOR"></a><p><span data-fr>NOLVOR Labs : architecture, mesures et méthode</span><span data-en>NOLVOR Labs: architecture, measurements and method</span><span data-es>NOLVOR Labs: arquitectura, mediciones y método</span><span data-de>NOLVOR Labs: Architektur, Messungen und Methode</span><br>SOVEREIGN BY DESIGN</p></div>
+      <nav class="pc-col"><h4>NOLVOR Labs</h4><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Zéro réseau, mesuré</span><span data-en>Zero network, measured</span><span data-es>Cero red, medido</span><span data-de>Null Netzwerk, gemessen</span></a><a href="/#confiance"><span data-fr>Chaîne de confiance</span><span data-en>Chain of trust</span><span data-es>Cadena de confianza</span><span data-de>Vertrauenskette</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/"><span data-fr>Notes techniques</span><span data-en>Technical notes</span><span data-es>Notas técnicas</span><span data-de>Technische Notizen</span></a></nav>
+      <nav class="pc-col"><h4>NOLVOR</h4><a href="https://nolvor.com/"><span data-fr>Le logiciel : nolvor.com</span><span data-en>The software: nolvor.com</span><span data-es>El software: nolvor.com</span><span data-de>Die Software: nolvor.com</span></a><a href="https://nolvor.com/securite/"><span data-fr>Sécurité</span><span data-en>Security</span><span data-es>Seguridad</span><span data-de>Sicherheit</span></a><a href="https://nolvor.com/deploiement/"><span data-fr>Déploiement</span><span data-en>Deployment</span><span data-es>Despliegue</span><span data-de>Bereitstellung</span></a><a href="https://nolvor.com/modeles/"><span data-fr>Catalogue des modèles</span><span data-en>Model catalogue</span><span data-es>Catálogo de modelos</span><span data-de>Modellkatalog</span></a></nav>
+      <nav class="pc-col"><h4><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></h4><a href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a><a href="https://gokyo.lu/" rel="noopener"><span data-fr>Distribution : GOKYO</span><span data-en>Distribution: GOKYO</span><span data-es>Distribución: GOKYO</span><span data-de>Vertrieb: GOKYO</span></a></nav>
+    </div>
+    <div class="pc-bas">
+      <p><b><span data-fr>Outil de saisie de texte par la voix</span><span data-en>Voice text-entry tool</span><span data-es>Herramienta de introducción de texto por voz</span><span data-de>Werkzeug zur Texteingabe per Sprache</span></b> · <span data-fr>Aucun cookie, aucun traceur</span><span data-en>No cookies, no trackers</span><span data-es>Sin cookies ni rastreadores</span><span data-de>Keine Cookies, keine Tracker</span></p>
+      <p class="pc-legal"><a href="https://nolvor.com/mentions-legales/"><span data-fr>Mentions légales</span><span data-en>Legal notice</span><span data-es>Aviso legal</span><span data-de>Impressum</span></a> · <a href="https://nolvor.com/confidentialite/"><span data-fr>Confidentialité</span><span data-en>Privacy</span><span data-es>Privacidad</span><span data-de>Datenschutz</span></a> · NOLVOR™ — © 2026 NOLVOR Labs. <span data-fr>Distribué par</span><span data-en>Distributed by</span><span data-es>Distribuido por</span><span data-de>Vertrieb durch</span> GOKYO&nbsp;S.à&nbsp;r.l.‑S.</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/nv.js?v=20261223"></script>
+</body>
+</html>

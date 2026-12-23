@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-langs="en fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Technical notes — NOLVOR Labs</title>
+<meta name="description" content="Technical notes from NOLVOR Labs: verifying outbound flows, signing AI models, measuring an error rate, Whisper and silence.">
+<meta name="theme-color" content="#0A0E15">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Technical notes — NOLVOR Labs">
+<meta property="og:description" content="Technical notes from NOLVOR Labs: verifying outbound flows, signing AI models, measuring an error rate, Whisper and silence.">
+<link rel="canonical" href="https://labs.nolvor.com/notes/">
+<meta property="og:url" content="https://labs.nolvor.com/notes/">
+<meta property="og:image" content="https://labs.nolvor.com/assets/og-image.jpg?v=20261223">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=20261223">
+<link rel="alternate icon" href="/favicon.ico?v=20261223" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261223">
+<link rel="stylesheet" href="/assets/nv.css?v=20261223">
+<style>.logo{display:flex;align-items:center;gap:10px;text-decoration:none}.logo .labs{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.22em;color:var(--sky,#8CC0F2);border:1px solid rgba(140,192,242,.4);border-radius:999px;padding:3px 9px 3px 11px}.prose section h2{margin-top:46px}.prose section h2:first-child{margin-top:0}.prose pre{font-family:var(--mono,monospace);font-size:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#E6EDF3;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:14px 0}.prose .formula{font-family:var(--disp,serif);font-size:24px;text-align:center;padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:12px;margin:18px 0}.prose .src{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:#9AA6B6}.prose h3 a{color:inherit}.liens{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:13.5px}.liens a{text-decoration:none;color:var(--dim);padding:6px 0 6px 14px;border-left:2px solid var(--line)}.liens a:hover{color:var(--tx);border-left-color:var(--sky)}@media (max-width:900px){.liens{position:static;margin-bottom:24px}}</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header>
+  <div class="w bar">
+    <a class="logo" href="/" aria-label="NOLVOR Labs"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="146" height="28" alt="NOLVOR"><span class="labs">LABS</span></a>
+    <nav class="main-nav" aria-label="Navigation"><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Mesure</span><span data-en>Measurement</span><span data-es>Medición</span><span data-de>Messung</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/">Notes</a><a href="https://nolvor.com/">nolvor.com</a></nav>
+    <div class="right">
+      <div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="de" aria-pressed="false">DE</button></div>
+      <a class="pill light" href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="w page-head"><div class="crumbs"><a href="/">NOLVOR Labs</a> / Notes</div><h1 class="serif"><span data-fr>Notes techniques</span><span data-en>Technical notes</span></h1><p class="lead" data-fr>Retours d'expérience et méthodes, publiés à l'usage de tous.</p><p class="lead" data-en>Lessons learned and methods, published for general use.</p></div>
+<div class="layout"><nav class="liens" aria-label="Notes"><a href="/">NOLVOR Labs</a></nav><div class="prose"><section class="reveal"><h3><a href="/notes/verifier-dictee-hors-ligne/"><span data-fr>Vérification de l'absence de flux sortants d'un logiciel de dictée</span><span data-en>Verifying the absence of outbound flows in dictation software</span></a></h3><p data-fr>Cinq contrôles : réseau, pare-feu, DNS, presse-papiers et traces sur le disque.</p><p data-en>Five checks: network, firewall, DNS, clipboard and traces on disk.</p><h3><a href="/notes/signer-modele-ia/"><span data-fr>Signature des modèles d'IA : principes et mise en œuvre</span><span data-en>Signing AI models: principles and implementation</span></a></h3><p data-fr>Empreinte, signature et vérification préalable au chargement.</p><p data-en>Fingerprint, signature and verification prior to loading.</p><h3><a href="/notes/mesurer-taux-erreur/"><span data-fr>Mesure du taux d'erreur d'une dictée sur la voix de l'utilisateur</span><span data-en>Measuring the error rate of dictation on the user's own voice</span></a></h3><p data-fr>Une méthode rigoureuse, applicable en quelques heures sur un corpus propre à l'utilisateur.</p><p data-en>A rigorous method, applicable in a few hours on the user's own corpus.</p><h3><a href="/notes/whisper-silence/"><span data-fr>Hallucinations de Whisper en l'absence de parole : mécanisme et mesures de réduction du risque</span><span data-en>Whisper hallucinations in the absence of speech: mechanism and risk-reduction measures</span></a></h3><p data-fr>État des connaissances et mesures de protection.</p><p data-en>State of knowledge and protective measures.</p></section></div></div>
+</main>
+<footer class="pc">
+  <div class="w">
+    <div class="pc-haut">
+      <div class="pc-marque"><a href="/"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="136" height="26" alt="NOLVOR"></a><p><span data-fr>NOLVOR Labs : architecture, mesures et méthode</span><span data-en>NOLVOR Labs: architecture, measurements and method</span><span data-es>NOLVOR Labs: arquitectura, mediciones y método</span><span data-de>NOLVOR Labs: Architektur, Messungen und Methode</span><br>SOVEREIGN BY DESIGN</p></div>
+      <nav class="pc-col"><h4>NOLVOR Labs</h4><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Zéro réseau, mesuré</span><span data-en>Zero network, measured</span><span data-es>Cero red, medido</span><span data-de>Null Netzwerk, gemessen</span></a><a href="/#confiance"><span data-fr>Chaîne de confiance</span><span data-en>Chain of trust</span><span data-es>Cadena de confianza</span><span data-de>Vertrauenskette</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/"><span data-fr>Notes techniques</span><span data-en>Technical notes</span><span data-es>Notas técnicas</span><span data-de>Technische Notizen</span></a></nav>
+      <nav class="pc-col"><h4>NOLVOR</h4><a href="https://nolvor.com/"><span data-fr>Le logiciel : nolvor.com</span><span data-en>The software: nolvor.com</span><span data-es>El software: nolvor.com</span><span data-de>Die Software: nolvor.com</span></a><a href="https://nolvor.com/securite/"><span data-fr>Sécurité</span><span data-en>Security</span><span data-es>Seguridad</span><span data-de>Sicherheit</span></a><a href="https://nolvor.com/deploiement/"><span data-fr>Déploiement</span><span data-en>Deployment</span><span data-es>Despliegue</span><span data-de>Bereitstellung</span></a><a href="https://nolvor.com/modeles/"><span data-fr>Catalogue des modèles</span><span data-en>Model catalogue</span><span data-es>Catálogo de modelos</span><span data-de>Modellkatalog</span></a></nav>
+      <nav class="pc-col"><h4><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></h4><a href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a><a href="https://gokyo.lu/" rel="noopener"><span data-fr>Distribution : GOKYO</span><span data-en>Distribution: GOKYO</span><span data-es>Distribución: GOKYO</span><span data-de>Vertrieb: GOKYO</span></a></nav>
+    </div>
+    <div class="pc-bas">
+      <p><b><span data-fr>Outil de saisie de texte par la voix</span><span data-en>Voice text-entry tool</span><span data-es>Herramienta de introducción de texto por voz</span><span data-de>Werkzeug zur Texteingabe per Sprache</span></b> · <span data-fr>Aucun cookie, aucun traceur</span><span data-en>No cookies, no trackers</span><span data-es>Sin cookies ni rastreadores</span><span data-de>Keine Cookies, keine Tracker</span></p>
+      <p class="pc-legal"><a href="https://nolvor.com/mentions-legales/"><span data-fr>Mentions légales</span><span data-en>Legal notice</span><span data-es>Aviso legal</span><span data-de>Impressum</span></a> · <a href="https://nolvor.com/confidentialite/"><span data-fr>Confidentialité</span><span data-en>Privacy</span><span data-es>Privacidad</span><span data-de>Datenschutz</span></a> · NOLVOR™ — © 2026 NOLVOR Labs. <span data-fr>Distribué par</span><span data-en>Distributed by</span><span data-es>Distribuido por</span><span data-de>Vertrieb durch</span> GOKYO&nbsp;S.à&nbsp;r.l.‑S.</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/nv.js?v=20261223"></script>
+</body>
+</html>

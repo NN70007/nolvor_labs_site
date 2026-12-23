@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-langs="en fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verifying the absence of outbound flows in dictation software — NOLVOR Labs</title>
+<meta name="description" content="Five checks anyone can run to make sure a dictation program keeps voice and text on the computer: network, firewall, DNS, clipboard and logs.">
+<meta name="theme-color" content="#0A0E15">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verifying the absence of outbound flows in dictation software — NOLVOR Labs">
+<meta property="og:description" content="Five checks anyone can run to make sure a dictation program keeps voice and text on the computer: network, firewall, DNS, clipboard and logs.">
+<link rel="canonical" href="https://labs.nolvor.com/notes/verifier-dictee-hors-ligne/">
+<meta property="og:url" content="https://labs.nolvor.com/notes/verifier-dictee-hors-ligne/">
+<meta property="og:image" content="https://labs.nolvor.com/assets/og-image.jpg?v=20261223">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=20261223">
+<link rel="alternate icon" href="/favicon.ico?v=20261223" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261223">
+<link rel="stylesheet" href="/assets/nv.css?v=20261223">
+<style>.logo{display:flex;align-items:center;gap:10px;text-decoration:none}.logo .labs{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.22em;color:var(--sky,#8CC0F2);border:1px solid rgba(140,192,242,.4);border-radius:999px;padding:3px 9px 3px 11px}.prose section h2{margin-top:46px}.prose section h2:first-child{margin-top:0}.prose pre{font-family:var(--mono,monospace);font-size:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#E6EDF3;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:14px 0}.prose .formula{font-family:var(--disp,serif);font-size:24px;text-align:center;padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:12px;margin:18px 0}.prose .src{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:#9AA6B6}.prose h3 a{color:inherit}.liens{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:13.5px}.liens a{text-decoration:none;color:var(--dim);padding:6px 0 6px 14px;border-left:2px solid var(--line)}.liens a:hover{color:var(--tx);border-left-color:var(--sky)}@media (max-width:900px){.liens{position:static;margin-bottom:24px}}</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header>
+  <div class="w bar">
+    <a class="logo" href="/" aria-label="NOLVOR Labs"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="146" height="28" alt="NOLVOR"><span class="labs">LABS</span></a>
+    <nav class="main-nav" aria-label="Navigation"><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Mesure</span><span data-en>Measurement</span><span data-es>Medición</span><span data-de>Messung</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/">Notes</a><a href="https://nolvor.com/">nolvor.com</a></nav>
+    <div class="right">
+      <div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="de" aria-pressed="false">DE</button></div>
+      <a class="pill light" href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="w page-head">
+  <div class="crumbs"><a href="/">NOLVOR Labs</a> / <a href="/notes/">Notes</a> / <span data-fr>Sécurité</span><span data-en>Security</span></div>
+  <h1 class="serif"><span data-fr>Vérification de l'absence de flux sortants d'un logiciel de dictée</span><span data-en>Verifying the absence of outbound flows in dictation software</span></h1>
+  <p class="lead" data-fr>L'affirmation d'un traitement intégralement local doit pouvoir être établie par l'organisation qui déploie le logiciel. Cinq contrôles, réalisables en une heure par un service informatique au moyen d'outils standard, permettent de l'établir.</p>
+  <p class="lead" data-en>A claim of fully local processing must be capable of being established by the organisation deploying the software. Five checks, which an IT department can carry out in one hour with standard tools, make it possible to establish it.</p>
+</div>
+<div class="layout">
+  <nav class="liens" aria-label="Notes"><a href="/notes/signer-modele-ia/"><span data-fr>Signature des modèles d'IA : principes et mise en œuvre</span><span data-en>Signing AI models: principles and implementation</span></a><a href="/notes/mesurer-taux-erreur/"><span data-fr>Mesure du taux d'erreur d'une dictée sur la voix de l'utilisateur</span><span data-en>Measuring the error rate of dictation on the user's own voice</span></a><a href="/notes/whisper-silence/"><span data-fr>Hallucinations de Whisper en l'absence de parole : mécanisme et mesures de réduction du risque</span><span data-en>Whisper hallucinations in the absence of speech: mechanism and risk-reduction measures</span></a></nav>
+  <div class="prose"><section class="reveal">
+
+    <h2><span data-fr>1. Isolement du réseau</span><span data-en>1. Network isolation</span></h2>
+    <p data-fr>Le poste est déconnecté de tout réseau, filaire et sans fil, puis une dictée est effectuée. Un logiciel dont le traitement est réellement local conserve un fonctionnement identique. Tout ralentissement, tout échec ou toute attente de connexion révèle qu'une partie du traitement est exécutée hors du poste.</p>
+    <p data-en>The workstation is disconnected from all networks, wired and wireless, and a dictation is then performed. Software whose processing is truly local operates identically. Any slowdown, failure or wait for a connection reveals that part of the processing is executed outside the workstation.</p>
+    <p data-fr>Ce contrôle n'est pas suffisant à lui seul : un logiciel peut fonctionner hors connexion et transmettre les éléments conservés dès le rétablissement du réseau. Les contrôles suivants couvrent ce cas.</p>
+    <p data-en>This check is not sufficient on its own: software may operate offline and transmit what it has retained as soon as the network is restored. The following checks cover this case.</p>
+
+    <h2><span data-fr>2. Observation des connexions du processus</span><span data-en>2. Observation of the process's connections</span></h2>
+    <p data-fr>Sous Windows, le Moniteur de ressources (onglet Réseau) présente, pour chaque processus, les adresses contactées. En PowerShell, la commande suivante énumère les connexions ouvertes par un programme donné :</p>
+    <p data-en>On Windows, Resource Monitor (Network tab) shows the addresses contacted by each process. In PowerShell, the following command lists the connections opened by a given program:</p>
+<pre>Get-NetTCPConnection | Where-Object OwningProcess -eq (Get-Process MyDictation).Id</pre>
+    <p data-fr>L'observation est conduite pendant plusieurs minutes de dictée, au cours desquelles la liste doit demeurer vide. Le comportement au démarrage est également relevé : une recherche de mise à jour peut être légitime, sous réserve d'être documentée et désactivable.</p>
+    <p data-en>The observation is conducted over several minutes of dictation, during which the list must remain empty. Behaviour at start-up is also recorded: an update check may be legitimate, provided that it is documented and can be disabled.</p>
+
+    <h2><span data-fr>3. Blocage, puis confirmation</span><span data-en>3. Blocking, then confirmation</span></h2>
+    <p data-fr>Une règle de pare-feu interdisant toute connexion sortante à l'exécutable est créée, puis le logiciel est utilisé pendant une journée de travail ordinaire. L'absence d'erreur et d'avertissement établit que le réseau n'est pas nécessaire à son fonctionnement. Cette configuration est celle que NOLVOR Labs recommande en production pour un outil de dictée.</p>
+    <p data-en>A firewall rule prohibiting any outbound connection for the executable is created, and the software is then used throughout an ordinary working day. The absence of errors and warnings establishes that the network is not required for its operation. This is the configuration NOLVOR Labs recommends in production for a dictation tool.</p>
+    <p data-fr>En complément, une capture réseau (Wireshark, par exemple) réalisée sur un poste de test et filtrée sur les requêtes DNS met en évidence toute tentative de résolution de noms de domaine, y compris lorsque la connexion n'aboutit pas.</p>
+    <p data-en>In addition, a network capture (Wireshark, for example) taken on a test workstation and filtered on DNS queries reveals any attempt to resolve domain names, including where the connection does not succeed.</p>
+
+    <h2><span data-fr>4. Examen du presse-papiers</span><span data-en>4. Examination of the clipboard</span></h2>
+    <p data-fr>Il s'agit du vecteur de fuite le plus fréquemment négligé. De nombreux logiciels de dictée insèrent le texte par copie dans le presse-papiers, suivie d'un collage simulé. Or Windows peut conserver un historique du presse-papiers (Windows + V) et le synchroniser entre appareils par l'intermédiaire du compte de l'utilisateur. Le texte dicté peut ainsi quitter le poste sans que le logiciel de dictée ait lui-même émis la moindre donnée.</p>
+    <p data-en>This is the most frequently overlooked leakage vector. Many dictation programs insert text by copying it to the clipboard and then simulating a paste. Windows, however, can retain a clipboard history (Windows + V) and synchronise it across devices through the user's account. Dictated text may thus leave the workstation without the dictation software itself having transmitted any data.</p>
+    <p data-fr>Le contrôle consiste à activer l'historique, à dicter une phrase, puis à ouvrir Windows + V. La présence de la phrase indique qu'elle est également susceptible d'être synchronisée. Windows prévoit des formats demandant l'exclusion d'un contenu de l'historique et de la synchronisation ; un logiciel rigoureux y recourt et efface le presse-papiers après le collage. À l'échelle de l'organisation, une stratégie de groupe permet de désactiver l'historique et la synchronisation du presse-papiers.</p>
+    <p data-en>The check consists in enabling the history, dictating a sentence and then opening Windows + V. The presence of the sentence indicates that it is also liable to be synchronised. Windows provides formats requesting that content be excluded from history and synchronisation; rigorous software uses them and clears the clipboard after pasting. At the level of the organisation, a group policy makes it possible to disable clipboard history and synchronisation.</p>
+
+    <h2><span data-fr>5. Examen des traces sur le disque</span><span data-en>5. Examination of traces on disk</span></h2>
+    <p data-fr>À l'issue d'une séance de dictée, les fichiers récemment modifiés sont recherchés dans les dossiers du logiciel (AppData, ProgramData, dossier d'installation) : journaux, historiques, enregistrements audio, caches. Une phrase dictée est ensuite recherchée dans les journaux. Un logiciel sobre ne conserve ni le son ni le texte, et ses journaux consignent des événements, jamais le contenu dicté.</p>
+    <p data-en>After a dictation session, recently modified files are searched for in the software's folders (AppData, ProgramData, installation folder): logs, histories, audio recordings, caches. A dictated sentence is then searched for in the logs. Restrained software retains neither the audio nor the text, and its logs record events, never the dictated content.</p>
+
+    <h2><span data-fr>Portée et limites de ces contrôles</span><span data-en>Scope and limits of these checks</span></h2>
+    <p data-fr>Ces contrôles établissent le comportement du logiciel à une date donnée, sur un poste donné. Ils n'apportent aucune garantie pour la version suivante. Il convient donc de figer les versions déployées, d'en vérifier la signature et de renouveler ces contrôles à chaque mise à jour. Il appartient à l'éditeur d'en fournir les moyens : liste des connexions prévues, emplacement des fichiers, paramètres de désactivation.</p>
+    <p data-en>These checks establish the behaviour of the software on a given date, on a given workstation. They provide no assurance as to the next version. Deployed versions should therefore be pinned, their signature verified, and these checks repeated at each update. It is for the vendor to provide the means to do so: list of expected connections, location of files, deactivation settings.</p>
+    <p class="src" data-fr>Ces contrôles sont ceux auxquels NOLVOR est soumis. Sa matrice réseau est publiée dans le <a href="https://nolvor.com/securite/informatique/">kit informatique</a>.</p>
+    <p class="src" data-en>These are the checks to which NOLVOR is subjected. Its network matrix is published in the <a href="https://nolvor.com/securite/informatique/">IT kit</a>.</p>
+  
+</section></div>
+</div>
+</main>
+<footer class="pc">
+  <div class="w">
+    <div class="pc-haut">
+      <div class="pc-marque"><a href="/"><img src="/assets/nolvor-logo-sombre.svg?v=20261223" width="136" height="26" alt="NOLVOR"></a><p><span data-fr>NOLVOR Labs : architecture, mesures et méthode</span><span data-en>NOLVOR Labs: architecture, measurements and method</span><span data-es>NOLVOR Labs: arquitectura, mediciones y método</span><span data-de>NOLVOR Labs: Architektur, Messungen und Methode</span><br>SOVEREIGN BY DESIGN</p></div>
+      <nav class="pc-col"><h4>NOLVOR Labs</h4><a href="/#architecture"><span data-fr>Architecture</span><span data-en>Architecture</span><span data-es>Arquitectura</span><span data-de>Architektur</span></a><a href="/#mesure"><span data-fr>Zéro réseau, mesuré</span><span data-en>Zero network, measured</span><span data-es>Cero red, medido</span><span data-de>Null Netzwerk, gemessen</span></a><a href="/#confiance"><span data-fr>Chaîne de confiance</span><span data-en>Chain of trust</span><span data-es>Cadena de confianza</span><span data-de>Vertrauenskette</span></a><a href="/#modeles"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/#methode"><span data-fr>Méthode</span><span data-en>Method</span><span data-es>Método</span><span data-de>Methode</span></a><a href="/notes/"><span data-fr>Notes techniques</span><span data-en>Technical notes</span><span data-es>Notas técnicas</span><span data-de>Technische Notizen</span></a></nav>
+      <nav class="pc-col"><h4>NOLVOR</h4><a href="https://nolvor.com/"><span data-fr>Le logiciel : nolvor.com</span><span data-en>The software: nolvor.com</span><span data-es>El software: nolvor.com</span><span data-de>Die Software: nolvor.com</span></a><a href="https://nolvor.com/securite/"><span data-fr>Sécurité</span><span data-en>Security</span><span data-es>Seguridad</span><span data-de>Sicherheit</span></a><a href="https://nolvor.com/deploiement/"><span data-fr>Déploiement</span><span data-en>Deployment</span><span data-es>Despliegue</span><span data-de>Bereitstellung</span></a><a href="https://nolvor.com/modeles/"><span data-fr>Catalogue des modèles</span><span data-en>Model catalogue</span><span data-es>Catálogo de modelos</span><span data-de>Modellkatalog</span></a></nav>
+      <nav class="pc-col"><h4><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></h4><a href="https://nolvor.com/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a><a href="https://gokyo.lu/" rel="noopener"><span data-fr>Distribution : GOKYO</span><span data-en>Distribution: GOKYO</span><span data-es>Distribución: GOKYO</span><span data-de>Vertrieb: GOKYO</span></a></nav>
+    </div>
+    <div class="pc-bas">
+      <p><b><span data-fr>Outil de saisie de texte par la voix</span><span data-en>Voice text-entry tool</span><span data-es>Herramienta de introducción de texto por voz</span><span data-de>Werkzeug zur Texteingabe per Sprache</span></b> · <span data-fr>Aucun cookie, aucun traceur</span><span data-en>No cookies, no trackers</span><span data-es>Sin cookies ni rastreadores</span><span data-de>Keine Cookies, keine Tracker</span></p>
+      <p class="pc-legal"><a href="https://nolvor.com/mentions-legales/"><span data-fr>Mentions légales</span><span data-en>Legal notice</span><span data-es>Aviso legal</span><span data-de>Impressum</span></a> · <a href="https://nolvor.com/confidentialite/"><span data-fr>Confidentialité</span><span data-en>Privacy</span><span data-es>Privacidad</span><span data-de>Datenschutz</span></a> · NOLVOR™ — © 2026 NOLVOR Labs. <span data-fr>Distribué par</span><span data-en>Distributed by</span><span data-es>Distribuido por</span><span data-de>Vertrieb durch</span> GOKYO&nbsp;S.à&nbsp;r.l.‑S.</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/nv.js?v=20261223"></script>
+</body>
+</html>
