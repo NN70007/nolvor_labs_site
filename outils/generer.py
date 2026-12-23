@@ -69,7 +69,7 @@ FOOT = '''</main>
     <div class="pc-haut">
       <div class="pc-marque"><a href="/"><img src="/assets/nolvor-logo-sombre.svg?v=%(v)s" width="136" height="26" alt="NOLVOR"></a><p>''' + S('NOLVOR Labs : architecture, mesures et méthode', 'NOLVOR Labs: architecture, measurements and method', 'NOLVOR Labs: arquitectura, mediciones y método', 'NOLVOR Labs: Architektur, Messungen und Methode') + '''<br>SOVEREIGN BY DESIGN</p></div>
       <nav class="pc-col"><h4>NOLVOR Labs</h4><a href="/#architecture">''' + S('Architecture', 'Architecture', 'Arquitectura', 'Architektur') + '''</a><a href="/#mesure">''' + S('Zéro réseau, mesuré', 'Zero network, measured', 'Cero red, medido', 'Null Netzwerk, gemessen') + '''</a><a href="/#confiance">''' + S('Chaîne de confiance', 'Chain of trust', 'Cadena de confianza', 'Vertrauenskette') + '''</a><a href="/#modeles">''' + S('Modèles', 'Models', 'Modelos', 'Modelle') + '''</a><a href="/#methode">''' + S('Méthode', 'Method', 'Método', 'Methode') + '''</a><a href="/notes/">''' + S('Notes techniques', 'Technical notes', 'Notas técnicas', 'Technische Notizen') + '''</a></nav>
-      <nav class="pc-col"><h4>NOLVOR</h4><a href="https://nolvor.com/">''' + S('Le logiciel : nolvor.com', 'The software: nolvor.com', 'El software: nolvor.com', 'Die Software: nolvor.com') + '''</a><a href="https://nolvor.com/securite/">''' + S('Sécurité', 'Security', 'Seguridad', 'Sicherheit') + '''</a><a href="https://nolvor.com/deploiement/">''' + S('Déploiement', 'Deployment', 'Despliegue', 'Bereitstellung') + '''</a><a href="https://nolvor.com/modeles/">''' + S('Catalogue des modèles', 'Model catalogue', 'Catálogo de modelos', 'Modellkatalog') + '''</a></nav>
+      <nav class="pc-col"><h4>NOLVOR</h4><a href="https://nolvor.com/">''' + S('Le logiciel : nolvor.com', 'The software: nolvor.com', 'El software: nolvor.com', 'Die Software: nolvor.com') + '''</a><a href="https://nolvor.com/securite/">''' + S('Sécurité', 'Security', 'Seguridad', 'Sicherheit') + '''</a><a href="https://nolvor.com/deploiement/">''' + S('Déploiement', 'Deployment', 'Despliegue', 'Bereitstellung') + '''</a><a href="https://nolvor.com/modeles/">''' + S('Catalogue des modèles', 'Model catalogue', 'Catálogo de modelos', 'Modellkatalog') + '''</a><a href="https://caladrii.com/" rel="noopener">Vox Caladrii</a></nav>
       <nav class="pc-col"><h4>''' + S('Contact', 'Contact', 'Contacto', 'Kontakt') + '''</h4><a href="https://nolvor.com/contact/">''' + S('Contact', 'Contact', 'Contacto', 'Kontakt') + '''</a><a href="https://gokyo.lu/" rel="noopener">''' + S('Distribution : GOKYO', 'Distribution: GOKYO', 'Distribución: GOKYO', 'Vertrieb: GOKYO') + '''</a></nav>
     </div>
     <div class="pc-bas">
@@ -228,7 +228,13 @@ body += section('modeles',
   "NOLVOR is compatible with Whisper models; it is neither published nor endorsed by OpenAI. Whisper is a trademark of OpenAI.",
   "NOLVOR es compatible con los modelos Whisper; no está publicado ni avalado por OpenAI. Whisper es una marca de OpenAI.",
   "NOLVOR ist kompatibel mit Whisper-Modellen; es wird weder von OpenAI herausgegeben noch unterstützt. Whisper ist eine Marke von OpenAI.", 'note')
- + more('https://caladrii.com/', ("Résultats et conditions de mesure : caladrii.com", "Results and measurement conditions: caladrii.com", "Resultados y condiciones de medición: caladrii.com", "Ergebnisse und Messbedingungen: caladrii.com")))
+ + B('h3', "Vox Caladrii", "Vox Caladrii", "Vox Caladrii", "Vox Caladrii")
+ + B('p',
+  "Vox Caladrii est le modèle de reconnaissance vocale de NOLVOR entraîné sur le vocabulaire de la radiologie : il transforme la voix en texte. Ses fiches, l'origine de ses données, sa méthode d'évaluation et ses résultats sont publiés sur son propre site.",
+  "Vox Caladrii is NOLVOR's speech recognition model trained on the vocabulary of radiology: it turns voice into text. Its model cards, the provenance of its data, its evaluation method and its results are published on its own site.",
+  "Vox Caladrii es el modelo de reconocimiento de voz de NOLVOR entrenado con el vocabulario de la radiología: convierte la voz en texto. Sus fichas, el origen de sus datos, su método de evaluación y sus resultados se publican en su propio sitio.",
+  "Vox Caladrii ist das auf das Vokabular der Radiologie trainierte Spracherkennungsmodell von NOLVOR: Es wandelt Sprache in Text um. Seine Modellkarten, die Herkunft seiner Daten, seine Bewertungsmethode und seine Ergebnisse sind auf seiner eigenen Website veröffentlicht.")
+ + more('https://caladrii.com/', ("Vox Caladrii : fiches, données, évaluation sur caladrii.com", "Vox Caladrii: model cards, data and evaluation on caladrii.com", "Vox Caladrii: fichas, datos y evaluación en caladrii.com", "Vox Caladrii: Modellkarten, Daten und Bewertung auf caladrii.com")))
 
 body += section('langues',
  ("Langues", "Languages", "Idiomas", "Sprachen"),
@@ -319,7 +325,7 @@ print('ok', len(HEAD % ctx + body + FOOT % ctx))
 
 # ---------- Notes techniques (français et anglais), reprises de l'ancien emplacement et signées NOLVOR Labs ----------
 import os
-NSRC = '/home/claude/nn70007/niderlabs_site/notes'
+NSRC = '/home/claude/notes_src/notes'
 HEAD2 = HEAD.replace('data-langs="en fr es de"', 'data-langs="en fr"').replace(
     '</style>', '.prose section h2{margin-top:46px}.prose section h2:first-child{margin-top:0}.prose pre{font-family:var(--mono,monospace);font-size:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#E6EDF3;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:14px 0}.prose .formula{font-family:var(--disp,serif);font-size:24px;text-align:center;padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:12px;margin:18px 0}.prose .src{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:#9AA6B6}.prose h3 a{color:inherit}.liens{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:13.5px}.liens a{text-decoration:none;color:var(--dim);padding:6px 0 6px 14px;border-left:2px solid var(--line)}.liens a:hover{color:var(--tx);border-left-color:var(--sky)}@media (max-width:900px){.liens{position:static;margin-bottom:24px}}</style>')
 REWRITE = [
