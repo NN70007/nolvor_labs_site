@@ -1,0 +1,8 @@
+# ====== /bis/ : version d'essai de l'accueil, à ne pas indexer ======
+# Supprimer le dossier /bis/ suffit à tout retirer : rien d'autre sur le site n'en dépend.
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  <FilesMatch "\.(css|html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
