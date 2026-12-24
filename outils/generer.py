@@ -115,7 +115,7 @@ body = '''<div class="w page-head">
 </div>
 <div class="layout">
   <nav class="toc" aria-label="Sommaire">
-    <a href="#principes">''' + S('Principes', 'Principles', 'Principios', 'Grundsätze') + '''</a>
+    <a href="#principes">''' + S('Exigences', 'Requirements', 'Exigencias', 'Anforderungen') + '''</a>
     <a href="#architecture">''' + S('Architecture', 'Architecture', 'Arquitectura', 'Architektur') + '''</a>
     <a href="#mesure">''' + S('Zéro réseau, mesuré', 'Zero network, measured', 'Cero red, medido', 'Null Netzwerk, gemessen') + '''</a>
     <a href="#confiance">''' + S('Chaîne de confiance', 'Chain of trust', 'Cadena de confianza', 'Vertrauenskette') + '''</a>
@@ -136,7 +136,7 @@ def h3p(items):
     return out
 
 body += section('principes',
- ("Quatre principes de conception", "Four design principles", "Cuatro principios de diseño", "Vier Gestaltungsgrundsätze"),
+ ("Quatre exigences de conception", "Four design requirements", "Cuatro exigencias de diseño", "Vier Gestaltungsanforderungen"),
  ("Chaque principe se traduit par une décision technique vérifiable dans le logiciel livré.",
   "Each principle is reflected in a technical decision that can be verified in the software delivered.",
   "Cada principio se traduce en una decisión técnica verificable en el software entregado.",
