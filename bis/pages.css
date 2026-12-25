@@ -80,3 +80,15 @@ html[lang=de] .tbl td:first-child,html[lang=de] .prose h2{hyphens:auto;overflow-
 .cf-card{margin-top:56px}
 .prose .src,.src{color:var(--mut)}
 .src a,.liens a{color:var(--accent)}
+/* v3 : respiration avant le pied de page */
+footer,footer.pc{margin-top:112px}
+@media (max-width:720px){footer,footer.pc{margin-top:72px}}
+/* v3 : blocs de code, encadrés et mentions restés sombres sur sombre ou clairs sur clair */
+main .prose pre,main pre.card{background:#0F1829;color:#E6EAF2;border:0;border-radius:8px;padding:18px 20px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+.prose pre code,pre.card code{background:none;color:inherit;padding:0}
+.prose .card:not(pre){background:none;border:0;border-left:2px solid var(--ink);border-radius:0;padding:4px 0 4px 22px}
+.prose .card:not(pre) p{color:var(--ink)}
+.prose p.src,.prose .src{color:var(--mut)}
+.prose .boundary .label{color:#A6B0C0}
+.prose ul+p,.prose ol+p{margin-top:14px}
+a.more::after{content:none!important}
