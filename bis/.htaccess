@@ -6,3 +6,6 @@
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# Page introuvable sous /bis/ : la version bis de la page 404
+ErrorDocument 404 /bis/404.html

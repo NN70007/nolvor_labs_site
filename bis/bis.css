@@ -358,9 +358,3 @@ footer .sep{display:inline-block;width:1px;height:.85em;background:var(--line2);
 @media (max-width:980px){#mesure .proofs{row-gap:26px}.forms .st{justify-self:start}}
 @media (max-width:640px){.home .card .node span{white-space:normal}}
 
-/* ===== Version 5 : capture réelle du logiciel à la place de la démonstration animée ===== */
-.shot{margin:0;min-width:0}
-.shot img{display:block;width:100%;max-width:682px;height:auto;border-radius:8px;border:1px solid var(--line2)}
-.monitor .row.words{display:none}
-@media (min-width:981px){.shot{grid-column:1;grid-row:4;margin-top:56px}}
-@media (max-width:980px){.shot{padding:16px}.shot img{margin:0 auto}}

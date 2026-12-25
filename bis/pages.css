@@ -92,3 +92,57 @@ main .prose pre,main pre.card{background:#0F1829;color:#E6EAF2;border:0;border-r
 .prose .boundary .label{color:#A6B0C0}
 .prose ul+p,.prose ol+p{margin-top:14px}
 a.more::after{content:none!important}
+/* ===== v4 (25/12) ===== */
+/* en-têtes sans schéma : titre à gauche, présentation à droite */
+@media (min-width:981px){
+  .page-head:not(:has(.head-grid)){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:72px;align-items:end}
+  .page-head:not(:has(.head-grid))>.crumbs{grid-column:1/-1}
+  .page-head:not(:has(.head-grid))>h1{grid-column:1;grid-row:2}
+  .page-head:not(:has(.head-grid))>.lead{grid-column:2;grid-row:2;margin-top:0;padding-bottom:8px}
+  .page-head:not(:has(.head-grid))>.docmeta{grid-column:2;grid-row:3;margin-top:22px}
+  .page-head:not(:has(.head-grid))>p:not(.lead){grid-column:1;grid-row:3}
+}
+/* schémas d'en-tête : même dessin que l'accueil */
+.head-visual svg text{font-family:var(--sans)}
+.head-visual svg text[letter-spacing]{letter-spacing:0;font-size:12px;fill:#A6B0C0}
+.head-visual svg text[font-family^="Mono"]:not([letter-spacing]){font-family:Mono,monospace}
+.head-visual svg [stroke="#8CC0F2"]{stroke:#9DB6FF}
+.head-visual svg [fill="#8CC0F2"]{fill:#9DB6FF}
+.head-visual svg rect{rx:6px}
+/* bandeau de fin : une simple ligne */
+.cta-band .card{--tx:var(--ink);--mut:#515C6C;background:none;color:var(--ink);border:0;border-top:1px solid var(--ink);border-radius:0;padding:26px 0 0}
+.cta-band .card h2{font-family:var(--sans);font-weight:500;font-size:24px;letter-spacing:-.02em;color:var(--ink);margin-top:0!important}
+.cta-band .label{display:none}
+.cta-band .pill.light{background:var(--ink);color:#fff}
+/* états : ce qui existe se distingue de ce qui est annoncé */
+.status{color:var(--tx);font-weight:500;gap:7px}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.status.dev,.status.plan{color:var(--mut);font-weight:400}
+.status.dev i{background:none;border:1.5px solid var(--warn)}
+.status.plan i{background:none;border:1.5px dashed var(--dim)}
+/* Labs : plus de pastille en capitales */
+header .logo .labs{font-family:var(--sans);font-size:16px;letter-spacing:0;color:#A6B0C0;border:0;border-radius:0;padding:0;font-weight:400}
+/* tableaux sur téléphone : une ligne = un bloc */
+@media (max-width:640px){
+  .tbl-wrap{overflow:visible}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:auto}
+  .tbl tr:has(th){display:none}
+  .tbl tr{padding:16px 0;border-bottom:1px solid var(--line)}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td,.tbl td:first-child{padding:0;border:0;width:auto}
+  .tbl td:first-child{font-size:16.5px}
+  .tbl td+td{margin-top:7px}
+  .tbl tr:has(td:nth-child(3)) td+td[data-th]{margin-top:10px}
+  .tbl tr:has(td:nth-child(3)) td+td[data-th]::before{content:attr(data-th);display:block;font-size:12.5px;color:var(--mut);margin-bottom:1px}
+}
+/* impression */
+@media print{
+  body{background:#fff!important}
+  .page-head{display:block!important;background:none!important;box-shadow:none!important;clip-path:none!important;color:#0F1720!important;--tx:#0F1720;--mut:#333;--dim:#555;--line2:#999;padding-top:0!important}
+  .page-head .lead{color:#333!important}
+  .head-visual{display:none!important}
+  main .prose pre,main pre.card{background:#F3F4F6!important;color:#111!important;border:1px solid #ccc!important;white-space:pre-wrap}
+  .boundary,.boundary+.flow{background:none!important;color:#111!important;border:1px dashed #999!important;--tx:#111;--line2:#999;--sky:#333}
+  .boundary .label{color:#333!important}
+}
+@media (max-width:640px){.tbl td .status{margin-left:0}}
